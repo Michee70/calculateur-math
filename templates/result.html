@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Résultats</title>
+<style>body{font-family:Arial;max-width:600px;margin:40px auto;padding:20px} code{background:#eee;padding:2px 6px}</style></head>
+<body>
+<h1>✅ {{ tr.title }}</h1>
+<p><b>Fonction :</b> <code>{{ input }}</code></p>
+
+<p><b>➡️ {{ tr.deriv }} :</b><br><code>f'(x) = {{ deriv }}</code></p>
+<p><b>➡️ {{ tr.integ }} :</b><br><code>∫₀¹ f(x) dx = {{ integ }}</code></p>
+<p><b>➡️ {{ tr.lim }} :</b><br><code>limₓ→₀ f(x) = {{ lim }}</code></p>
+
+<a href="/?lang={{ lang }}">{{ tr.new }}</a>
+</body>
+</html>

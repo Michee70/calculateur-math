@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>{{ tr.title }}</title>
+<style>body{font-family:Arial;max-width:600px;margin:40px auto;padding:20px}</style></head>
+<body>
+<h1>{{ tr.title }}</h1>
+
+<!-- Sélecteur de langue -->
+<div style="text-align:right;margin-bottom:15px">
+<a href="?lang=fr" {% if lang=='fr' %}style="font-weight:bold"{% endif %}>FR</a> |
+<a href="?lang=en" {% if lang=='en' %}style="font-weight:bold"{% endif %}>EN</a> |
+<a href="?lang=ru" {% if lang=='ru' %}style="font-weight:bold"{% endif %}>RU</a>
+</div>
+
+<form method="POST">
+<p>{{ tr.prompt|safe }}</p>
+<input type="text" name="func" placeholder="x**2 + sin(x)" value="{{ last_input or '' }}" required style="width:100%;padding:10px;margin:10px 0">
+<button type="submit">{{ tr.button }}</button>
+</form>
+
+{% if error %}<p style="color:red">{{ error }}</p>{% endif %}
+
+<p><small>• Utilisez x comme variable<br>• Ex: x**2, sin(x), log(x)</small></p>
+</body>
+</html>
