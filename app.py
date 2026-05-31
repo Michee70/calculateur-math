@@ -32,11 +32,19 @@ def safe_parse(expr_str):
     expr_str = expr_str.strip()
     if not expr_str:
         raise ValueError("Empty expression")
-    # Allow only basic math characters and functions
-    allowed = r'^[0-9+\-*/()x\s\*\*\.e]+(sin|cos|tan|log|exp|sqrt|pi)*$'
-    if not re.match(allowed, expr_str.replace(' ', '')):
-        raise ValueError("Invalid characters")
-    return sympify(expr_str)
+    
+    # Check for dangerous characters (prevent code injection)
+    dangerous = [';', ':', '!', '@', '$', '%', '^', '&', '=', '[', ']', '{', '}', '|', '\\', '"', "'", '<', '>', '?', '`', '\n', '\r']
+    for char in dangerous:
+        if char in expr_str:
+            raise ValueError("Invalid characters detected")
+    
+    try:
+        # Let SymPy validate the syntax
+        expr = sympify(expr_str, evaluate=True)
+        return expr
+    except Exception as e:
+        raise ValueError(f"Invalid syntax: {str(e)}")
 
 def get_derivative_steps(expr):
     """Generate step-by-step explanations for derivative."""
