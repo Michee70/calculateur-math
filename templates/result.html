@@ -1,15 +1,191 @@
 <!DOCTYPE html>
-<html>
-<head><meta charset="UTF-8"><title>Résultats</title>
-<style>body{font-family:Arial;max-width:600px;margin:40px auto;padding:20px} code{background:#eee;padding:2px 6px}</style></head>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ tr.title }} - {{ 'Résultats' if lang == 'fr' else 'Results' if lang == 'en' else 'Результаты' }}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #27ae60;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .function-display {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 18px;
+        }
+        code {
+            background: #ecf0f1;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        .result-box {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 5px solid #3498db;
+        }
+        .result-box h3 {
+            color: #2c3e50;
+            margin-top: 0;
+            font-size: 18px;
+        }
+        .result-value {
+            font-size: 20px;
+            color: #2980b9;
+            margin: 10px 0;
+        }
+        .steps-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: #fff9e6;
+            border-radius: 8px;
+            border: 2px solid #f1c40f;
+        }
+        .steps-section h2 {
+            color: #d35400;
+            margin-top: 0;
+            text-align: center;
+        }
+        .step-details {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+        }
+        .step-details h4 {
+            color: #e67e22;
+            margin: 0 0 10px 0;
+        }
+        .step-details ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .step-details li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 20px;
+            border: 2px solid #3498db;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: #3498db;
+            color: white;
+        }
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #856404;
+        }
+    </style>
+</head>
 <body>
-<h1>✅ {{ tr.title }}</h1>
-<p><b>Fonction :</b> <code>{{ input }}</code></p>
+    <div class="container">
+        <h1>✅ {{ 'Résultats' if lang == 'fr' else 'Results' if lang == 'en' else 'Результаты' }}</h1>
+        
+        <div class="function-display">
+            <b>{{ 'Fonction entrée' if lang == 'fr' else 'Input function' if lang == 'en' else 'Введённая функция' }} :</b><br>
+            <code>f(x) = {{ input }}</code>
+        </div>
 
-<p><b>➡️ {{ tr.deriv }} :</b><br><code>f'(x) = {{ deriv }}</code></p>
-<p><b>➡️ {{ tr.integ }} :</b><br><code>∫₀¹ f(x) dx = {{ integ }}</code></p>
-<p><b>➡️ {{ tr.lim }} :</b><br><code>limₓ→₀ f(x) = {{ lim }}</code></p>
+        <div class="result-box">
+            <h3>📐 {{ tr.deriv }}</h3>
+            <div class="result-value">
+                <code>f'(x) = {{ deriv }}</code>
+            </div>
+        </div>
 
-<a href="/?lang={{ lang }}">{{ tr.new }}</a>
+        <div class="result-box">
+            <h3>∫ {{ tr.integ }}</h3>
+            <div class="result-value">
+                <code>∫₀¹ f(x) dx = {{ integ }}</code>
+            </div>
+        </div>
+
+        <div class="result-box">
+            <h3>🎯 {{ tr.lim }}</h3>
+            <div class="result-value">
+                <code>limₓ→₀ f(x) = {{ lim }}</code>
+            </div>
+        </div>
+
+        <!-- Section des étapes détaillées -->
+        <div class="steps-section">
+            <h2>📖 {{ tr.steps }}</h2>
+            
+            <!-- Étapes pour la dérivée -->
+            <div class="step-details">
+                <h4>1️⃣ {{ tr.derivative_steps }}</h4>
+                <ul>
+                    {% for step in steps_deriv %}
+                        <li>{{ step|replace('**', '^')|safe }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Étapes pour l'intégrale -->
+            <div class="step-details">
+                <h4>2️⃣ {{ tr.integral_steps }}</h4>
+                <ul>
+                    {% for step in steps_integ %}
+                        <li>{{ step|replace('**', '^')|safe }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Étapes pour la limite -->
+            <div class="step-details">
+                <h4>3️⃣ {{ tr.limit_steps }}</h4>
+                <ul>
+                    {% for step in steps_limit %}
+                        <li>{{ step|replace('**', '^')|safe }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="warning">
+            💡 <b>{{ 'Note' if lang == 'fr' else 'Note' if lang == 'en' else 'Примечание' }} :</b> 
+            {{ 'Les étapes montrent comment chaque opération est calculée selon les règles mathématiques.' if lang == 'fr' else 'Steps show how each operation is calculated using mathematical rules.' if lang == 'en' else 'Этапы показывают, как каждая операция вычисляется по математическим правилам.' }}
+        </div>
+
+        <center>
+            <a href="/?lang={{ lang }}" class="back-link">{{ tr.new }}</a>
+        </center>
+    </div>
 </body>
 </html>

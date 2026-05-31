@@ -1,25 +1,160 @@
 <!DOCTYPE html>
-<html>
-<head><meta charset="UTF-8"><title>{{ tr.title }}</title>
-<style>body{font-family:Arial;max-width:600px;margin:40px auto;padding:20px}</style></head>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ tr.title }}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .lang-selector {
+            text-align: right;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        .lang-selector a {
+            color: #7f8c8d;
+            text-decoration: none;
+            margin-left: 10px;
+            font-weight: 500;
+        }
+        .lang-selector a:hover {
+            color: #3498db;
+        }
+        .lang-selector a.active {
+            color: #3498db;
+            font-weight: bold;
+        }
+        .prompt {
+            background: #e8f4fc;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            margin: 15px 0;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            padding: 14px 28px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .error {
+            color: #e74c3c;
+            background: #ffeaea;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 6px;
+            border-left: 4px solid #e74c3c;
+        }
+        .tips {
+            background: #f8f9fa;
+            padding: 18px;
+            margin-top: 25px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .tips b {
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 10px;
+        }
+        code {
+            background: #ecf0f1;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #e74c3c;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+    </style>
+</head>
 <body>
-<h1>{{ tr.title }}</h1>
+    <div class="container">
+        <h1>{{ tr.title }}</h1>
+        
+        <!-- Sélecteur de langue -->
+        <div class="lang-selector">
+            <a href="?lang=fr" class="{% if lang == 'fr' %}active{% endif %}">FR</a> |
+            <a href="?lang=en" class="{% if lang == 'en' %}active{% endif %}">EN</a> |
+            <a href="?lang=ru" class="{% if lang == 'ru' %}active{% endif %}">RU</a>
+        </div>
 
-<!-- Sélecteur de langue -->
-<div style="text-align:right;margin-bottom:15px">
-<a href="?lang=fr" {% if lang=='fr' %}style="font-weight:bold"{% endif %}>FR</a> |
-<a href="?lang=en" {% if lang=='en' %}style="font-weight:bold"{% endif %}>EN</a> |
-<a href="?lang=ru" {% if lang=='ru' %}style="font-weight:bold"{% endif %}>RU</a>
-</div>
+        <div class="prompt">
+            {{ tr.prompt|safe }}
+        </div>
+        
+        <form method="POST">
+            <input type="text" 
+                   name="func" 
+                   placeholder="Ex: x**2 + sin(x)" 
+                   value="{{ last_input or '' }}" 
+                   required
+                   autofocus>
+            <button type="submit">{{ tr.button }}</button>
+        </form>
 
-<form method="POST">
-<p>{{ tr.prompt|safe }}</p>
-<input type="text" name="func" placeholder="x**2 + sin(x)" value="{{ last_input or '' }}" required style="width:100%;padding:10px;margin:10px 0">
-<button type="submit">{{ tr.button }}</button>
-</form>
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
 
-{% if error %}<p style="color:red">{{ error }}</p>{% endif %}
-
-<p><small>• Utilisez x comme variable<br>• Ex: x**2, sin(x), log(x)</small></p>
+        <div class="tips">
+            <b>💡 {{ 'Conseils' if lang == 'fr' else 'Tips' if lang == 'en' else 'Советы' }} :</b>
+            • {{ 'Utilisez' if lang == 'fr' else 'Use' if lang == 'en' else 'Используйте' }} <code>x</code> {{ 'comme variable' if lang == 'fr' else 'as variable' if lang == 'en' else 'как переменную' }}<br>
+            • {{ 'Puissance' if lang == 'fr' else 'Power' if lang == 'en' else 'Степень' }} : <code>x**2</code>, <code>x**3</code><br>
+            • {{ 'Fonctions' if lang == 'fr' else 'Functions' if lang == 'en' else 'Функции' }} : <code>sin(x)</code>, <code>cos(x)</code>, <code>log(x)</code>, <code>exp(x)</code>, <code>sqrt(x)</code><br>
+            • {{ 'Constantes' if lang == 'fr' else 'Constants' if lang == 'en' else 'Константы' }} : <code>pi</code>, <code>E</code><br>
+            • {{ 'Exemples' if lang == 'fr' else 'Examples' if lang == 'en' else 'Примеры' }} : <code>x**2 + cos(x)</code>, <code>sin(x)/x</code>, <code>log(x) + x**3</code>
+        </div>
+        
+        <div class="footer">
+            © 2026 - {{ 'Projet de cours - Mathématiques et Informatique' if lang == 'fr' else 'Course Project - Mathematics and Computer Science' if lang == 'en' else 'Курсовой проект - Математика и информатика' }}
+        </div>
+    </div>
 </body>
 </html>
